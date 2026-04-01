@@ -1,0 +1,5 @@
+SocksPort 0.0.0.0:9050
+FascistFirewall 1
+ReachableAddresses *:80,*:443
+LearnCircuitBuildTimeout 1
+CircuitBuildTimeout 60

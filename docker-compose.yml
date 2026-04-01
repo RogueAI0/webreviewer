@@ -1,0 +1,73 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: webreviewer
+      POSTGRES_PASSWORD: webreviewer
+      POSTGRES_DB: webreviewer
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U webreviewer"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+
+  tor:
+    image: dperson/torproxy:latest
+    environment:
+      - TOR_CONTROL_PORT=9051
+      - TOR_CONTROL_PASSWD=webreviewer
+    ports:
+      - "9050:9050"
+      - "9051:9051"
+    volumes:
+      - ./tor/torrc:/etc/tor/torrc:ro
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://webreviewer:webreviewer@postgres:5432/webreviewer
+      REDIS_URL: redis://redis:6379/0
+      TOR_SOCKS_HOST: tor
+      TOR_SOCKS_PORT: "9050"
+      TOR_CONTROL_HOST: tor
+      TOR_CONTROL_PORT: "9051"
+      TOR_CONTROL_PASSWD: webreviewer
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      tor:
+        condition: service_started
+    volumes:
+      - ./backend:/app
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
