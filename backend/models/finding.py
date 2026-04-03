@@ -41,6 +41,11 @@ class Finding(Base):
     risk_score: Mapped[float] = mapped_column(Float, default=50.0)  # 0–100
     match_confidence: Mapped[float] = mapped_column(Float, default=100.0)  # fuzzy match score
 
+    # Sentiment (auto-populated from page; can be manually corrected)
+    sentiment_score: Mapped[float] = mapped_column(Float, nullable=True)   # VADER compound -1..1
+    sentiment_label: Mapped[str]   = mapped_column(String(20), nullable=True)  # positive/negative/neutral
+    sentiment_corrected: Mapped[bool] = mapped_column(Boolean, default=False)  # true if human-overridden
+
     # Status
     status: Mapped[FindingStatus] = mapped_column(Enum(FindingStatus), default=FindingStatus.new)
     is_alerted: Mapped[bool] = mapped_column(Boolean, default=False)

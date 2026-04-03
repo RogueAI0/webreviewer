@@ -5,7 +5,6 @@ import { AppLayout } from './components/layout/AppLayout'
 import { Dashboard } from './pages/Dashboard'
 import { Alerts } from './pages/Alerts'
 import { Keywords } from './pages/Keywords'
-import { Credentials } from './pages/Credentials'
 import { Explorer } from './pages/Explorer'
 import { Settings } from './pages/Settings'
 import { Login } from './pages/Login'
@@ -50,7 +49,6 @@ export default function App() {
           <Route index element={<Dashboard />} />
           <Route path="alerts"   element={<Alerts />} />
           <Route path="keywords"    element={<Keywords />} />
-          <Route path="credentials" element={<Credentials />} />
           <Route path="explorer"    element={<Explorer />} />
           <Route path="settings" element={<Settings />} />
         </Route>

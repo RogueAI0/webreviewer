@@ -15,6 +15,9 @@ class FindingOut(BaseModel):
     risk_level: RiskLevel
     risk_score: float
     match_confidence: float
+    sentiment_score: Optional[float] = None
+    sentiment_label: Optional[str] = None
+    sentiment_corrected: bool = False
     status: FindingStatus
     is_alerted: bool
     extra: Optional[Any]
@@ -27,6 +30,11 @@ class FindingOut(BaseModel):
 
 class FindingStatusUpdate(BaseModel):
     status: FindingStatus
+
+
+class FindingSentimentUpdate(BaseModel):
+    sentiment_label: str   # positive | negative | neutral
+    sentiment_score: Optional[float] = None
 
 
 class FindingStats(BaseModel):

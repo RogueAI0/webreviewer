@@ -5,10 +5,18 @@ import re
 from thefuzz import fuzz
 from models.keyword import Keyword, MatchType
 
+# Chunk size for fuzzy scanning — keeps individual comparisons short
+_CHUNK_WORDS = 30
+_CHUNK_STEP  = 15   # 50 % overlap so matches near chunk boundaries aren't missed
+
 
 def matches(keyword: Keyword, text: str) -> tuple[bool, float]:
     """
     Returns (matched, confidence_score 0–100).
+
+    Fuzzy strategy: scan the text in overlapping word-windows so that
+    partial_ratio / token_set_ratio operate on short strings (fast and
+    accurate) rather than the full 50 K-char page body.
     """
     term = keyword.term
     text_lower = text.lower()
@@ -27,10 +35,22 @@ def matches(keyword: Keyword, text: str) -> tuple[bool, float]:
             return False, 0.0
 
     elif keyword.match_type == MatchType.fuzzy:
-        # Use token_set_ratio for multi-word tolerance
-        score = fuzz.token_set_ratio(term_lower, text_lower)
-        matched = score >= keyword.fuzzy_threshold
-        return matched, float(score)
+        # Fast path: exact substring match → score 100
+        if term_lower in text_lower:
+            return True, 100.0
+
+        # Sliding window fuzzy scan
+        words = text.split()
+        best_score = 0.0
+        for i in range(0, max(1, len(words) - _CHUNK_WORDS + 1), _CHUNK_STEP):
+            chunk = ' '.join(words[i:i + _CHUNK_WORDS]).lower()
+            score = float(fuzz.partial_ratio(term_lower, chunk))
+            if score > best_score:
+                best_score = score
+            if best_score >= keyword.fuzzy_threshold:
+                return True, best_score
+
+        return best_score >= keyword.fuzzy_threshold, best_score
 
     return False, 0.0
 

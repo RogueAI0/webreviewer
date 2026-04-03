@@ -5,7 +5,7 @@ from core.database import get_db, AsyncSessionLocal
 from models.finding import Finding, RiskLevel, FindingStatus
 from models.keyword import Keyword
 from models.user import User
-from schemas.finding import FindingOut, FindingStatusUpdate, FindingStats
+from schemas.finding import FindingOut, FindingStatusUpdate, FindingSentimentUpdate, FindingStats
 from routers.auth import get_current_user
 from services.osint_sources import gather_all_sources
 from services.matcher import matches, find_best_snippet
@@ -87,6 +87,67 @@ async def update_status(
         raise HTTPException(status_code=404, detail="Finding not found")
     finding.status = body.status
     return finding
+
+
+@router.patch("/{finding_id}/sentiment", response_model=FindingOut)
+async def update_sentiment(
+    finding_id: str,
+    body: FindingSentimentUpdate,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    """Manually correct the sentiment label on a finding."""
+    result = await db.execute(
+        select(Finding).where(Finding.id == finding_id, Finding.owner_id == user.id)
+    )
+    finding = result.scalar_one_or_none()
+    if not finding:
+        raise HTTPException(status_code=404, detail="Finding not found")
+    finding.sentiment_label = body.sentiment_label
+    if body.sentiment_score is not None:
+        finding.sentiment_score = body.sentiment_score
+    else:
+        # Map label to a canonical score when no explicit score is given
+        finding.sentiment_score = {"positive": 0.5, "negative": -0.5, "neutral": 0.0}.get(body.sentiment_label, 0.0)
+    finding.sentiment_corrected = True
+    return finding
+
+
+@router.get("/timeline")
+async def findings_timeline(
+    keyword_id: Optional[str] = None,
+    days: int = Query(30, ge=7, le=365),
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    """
+    Daily findings count + average sentiment score for the last N days.
+    Optional filter by keyword_id.
+    """
+    from datetime import timedelta
+    from sqlalchemy import cast, Date as SADate
+
+    since = datetime.now(timezone.utc) - timedelta(days=days)
+    q = select(
+        cast(Finding.found_at, SADate).label("day"),
+        func.count(Finding.id).label("count"),
+        func.avg(Finding.sentiment_score).label("avg_sentiment"),
+    ).where(
+        Finding.owner_id == user.id,
+        Finding.found_at >= since,
+    )
+    if keyword_id:
+        q = q.where(Finding.keyword_id == keyword_id)
+    q = q.group_by("day").order_by("day")
+    rows = (await db.execute(q)).all()
+    return [
+        {
+            "date": str(row.day),
+            "count": row.count,
+            "avg_sentiment": round(float(row.avg_sentiment), 3) if row.avg_sentiment is not None else None,
+        }
+        for row in rows
+    ]
 
 
 @router.post("/scan", status_code=202)

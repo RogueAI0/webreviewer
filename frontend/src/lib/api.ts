@@ -36,6 +36,7 @@ export const dashboardApi = {
 // Keywords
 export const keywordsApi = {
   list: (params?: object) => api.get('/keywords', { params }).then((r) => r.data),
+  stats: () => api.get('/keywords/stats').then((r) => r.data),
   create: (data: object) => api.post('/keywords', data).then((r) => r.data),
   update: (id: string, data: object) => api.patch(`/keywords/${id}`, data).then((r) => r.data),
   delete: (id: string) => api.delete(`/keywords/${id}`),
@@ -50,18 +51,35 @@ export const assetsApi = {
   reveal: (id: string) => api.get(`/assets/${id}/reveal`).then((r) => r.data),
 }
 
+// Spider
+export const spiderApi = {
+  stats:      () => api.get('/spider/stats').then((r) => r.data),
+  start:      (data: object) => api.post('/spider/jobs', data).then((r) => r.data),
+  bulkCrawl:  () => api.post('/spider/jobs/bulk').then((r) => r.data),
+  listJobs:   (params?: object) => api.get('/spider/jobs', { params }).then((r) => r.data),
+  getJob:     (id: string) => api.get(`/spider/jobs/${id}`).then((r) => r.data),
+  stopJob:    (id: string) => api.post(`/spider/jobs/${id}/stop`).then((r) => r.data),
+  deleteJob:  (id: string) => api.delete(`/spider/jobs/${id}`),
+  pages:      (id: string, params?: object) => api.get(`/spider/jobs/${id}/pages`, { params }).then((r) => r.data),
+}
+
 // TOR
 export const torApi = {
   status: () => api.get('/tor/status').then((r) => r.data),
   renew:  () => api.post('/tor/renew').then((r) => r.data),
+  stop:   () => api.post('/tor/stop').then((r) => r.data),
+  start:  () => api.post('/tor/start').then((r) => r.data),
 }
 
 // Findings
 export const findingsApi = {
   list: (params?: object) => api.get('/findings', { params }).then((r) => r.data),
   stats: () => api.get('/findings/stats').then((r) => r.data),
+  timeline: (params?: object) => api.get('/findings/timeline', { params }).then((r) => r.data),
   updateStatus: (id: string, status: string) =>
     api.patch(`/findings/${id}/status`, { status }).then((r) => r.data),
+  updateSentiment: (id: string, sentiment_label: string, sentiment_score?: number) =>
+    api.patch(`/findings/${id}/sentiment`, { sentiment_label, sentiment_score }).then((r) => r.data),
   scan: (keyword_ids?: string[]) =>
     api.post('/findings/scan', keyword_ids ? { keyword_ids } : {}).then((r) => r.data),
 }

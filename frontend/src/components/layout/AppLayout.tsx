@@ -6,7 +6,6 @@ const TITLES: Record<string, string> = {
   '/':          'Dashboard',
   '/alerts':    'Alerts Feed',
   '/keywords':     'Keyword Manager',
-  '/credentials':  'Credentials & Domains',
   '/explorer':     'Data Explorer',
   '/settings':  'Settings',
 }

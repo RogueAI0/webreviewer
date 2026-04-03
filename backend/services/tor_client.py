@@ -8,6 +8,7 @@ import asyncio
 import httpx
 import structlog
 from core.config import settings
+from services.useragent import random_headers
 
 log = structlog.get_logger()
 
@@ -21,7 +22,7 @@ def tor_client(timeout: float = 30.0) -> httpx.AsyncClient:
     return httpx.AsyncClient(
         proxy=_proxy_url(),
         timeout=timeout,
-        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; rv:109.0) Gecko/20100101 Firefox/115.0"},
+        headers=random_headers(),
         follow_redirects=True,
         verify=False,          # .onion sites use self-signed certs
     )
@@ -51,7 +52,7 @@ def renew_circuit() -> bool:
             address=settings.TOR_CONTROL_HOST,
             port=settings.TOR_CONTROL_PORT,
         ) as ctrl:
-            ctrl.authenticate(password=settings.TOR_CONTROL_PASSWD)
+            ctrl.authenticate()  # no password — CookieAuthentication 0
             ctrl.signal(Signal.NEWNYM)
         log.info("tor_circuit_renewed")
         return True

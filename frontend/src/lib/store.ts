@@ -36,8 +36,10 @@ export const useAuthStore = create<AuthState>()(
 interface UIState {
   sidebarCollapsed: boolean
   theme: 'light' | 'dark'
+  torEnabled: boolean
   toggleSidebar: () => void
   setTheme: (t: 'light' | 'dark') => void
+  setTorEnabled: (v: boolean) => void
 }
 
 export const useUIStore = create<UIState>()(
@@ -45,11 +47,13 @@ export const useUIStore = create<UIState>()(
     (set) => ({
       sidebarCollapsed: false,
       theme: 'dark',
+      torEnabled: false,
       toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
       setTheme: (theme) => {
         document.documentElement.classList.toggle('dark', theme === 'dark')
         set({ theme })
       },
+      setTorEnabled: (torEnabled) => set({ torEnabled }),
     }),
     { name: 'ui' }
   )

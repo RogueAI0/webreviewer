@@ -2,18 +2,17 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { NavLink } from 'react-router-dom'
 import {
   LayoutDashboard, Bell, Tag, Search, Settings,
-  ChevronLeft, ChevronRight, Shield, KeyRound,
+  ChevronLeft, ChevronRight, Shield,
 } from 'lucide-react'
 import { clsx } from 'clsx'
 import { useUIStore } from '../../lib/store'
 
 const NAV = [
-  { to: '/',          icon: LayoutDashboard, label: 'Dashboard' },
-  { to: '/alerts',    icon: Bell,            label: 'Alerts' },
-  { to: '/keywords',     icon: Tag,      label: 'Keywords' },
-  { to: '/credentials',  icon: KeyRound, label: 'Credentials' },
-  { to: '/explorer',     icon: Search,   label: 'Data Explorer' },
-  { to: '/settings',  icon: Settings,        label: 'Settings' },
+  { to: '/',             icon: LayoutDashboard, label: 'Dashboard' },
+  { to: '/alerts',       icon: Bell,            label: 'Alerts' },
+  { to: '/keywords',     icon: Tag,             label: 'Keywords' },
+  { to: '/explorer',     icon: Search,          label: 'Data Explorer' },
+  { to: '/settings',     icon: Settings,        label: 'Settings' },
 ]
 
 export function Sidebar() {

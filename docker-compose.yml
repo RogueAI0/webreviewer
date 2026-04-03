@@ -24,16 +24,16 @@ services:
       interval: 5s
 
   tor:
-    image: dperson/torproxy:latest
-    environment:
-      - TOR_CONTROL_PORT=9051
-      - TOR_CONTROL_PASSWD=webreviewer
+    build:
+      context: ./tor
+      dockerfile: Dockerfile
     ports:
       - "9050:9050"
       - "9051:9051"
     volumes:
       - ./tor/torrc:/etc/tor/torrc:ro
-    restart: unless-stopped
+    # Retry on failure but stop after 5 attempts — prevents infinite crash loops
+    restart: on-failure:5
 
   backend:
     build:
@@ -59,6 +59,7 @@ services:
         condition: service_started
     volumes:
       - ./backend:/app
+      - /var/run/docker.sock:/var/run/docker.sock
 
   frontend:
     build:

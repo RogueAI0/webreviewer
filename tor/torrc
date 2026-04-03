@@ -1,5 +1,19 @@
 SocksPort 0.0.0.0:9050
+ControlPort 9051
+CookieAuthentication 0
+
+# Work through ISP firewalls that block port 9001
 FascistFirewall 1
 ReachableAddresses *:80,*:443
-LearnCircuitBuildTimeout 1
+
 CircuitBuildTimeout 60
+LearnCircuitBuildTimeout 1
+
+# ── Client-only: never act as a relay or exit node ────────────────────────────
+ExitPolicy reject *:*
+ExitRelay 0
+ORPort 0
+DirPort 0
+PublishServerDescriptor 0
+RelayBandwidthRate 0
+RelayBandwidthBurst 0

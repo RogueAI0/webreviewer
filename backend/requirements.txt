@@ -19,3 +19,5 @@ pydantic[email]>=2.10.0
 pydantic-settings>=2.6.0
 python-dotenv>=1.0.1
 structlog>=24.4.0
+vaderSentiment>=3.3.2
+docker>=7.0.0
